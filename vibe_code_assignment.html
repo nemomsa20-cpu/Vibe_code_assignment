@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mini E-Learning Platform</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f4f4f4;
+      color: #333;
+    }
+
+    header {
+      background: #4CAF50;
+      color: #fff;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    .course-card, .lesson {
+      background: white;
+      margin-bottom: 1rem;
+      padding: 1rem;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      transition: transform 0.2s ease;
+    }
+
+    .course-card:hover {
+      transform: scale(1.02);
+      cursor: pointer;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.5rem 1rem;
+      background: #4CAF50;
+      color: white;
+      text-decoration: none;
+      border-radius: 4px;
+      margin-top: 1rem;
+      transition: background 0.3s;
+    }
+
+    .btn:hover {
+      background: #45a049;
+    }
+
+    .progress {
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
+      color: #555;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .back-btn {
+      margin-bottom: 1rem;
+      display: inline-block;
+      background: #777;
+    }
+
+    .back-btn:hover {
+      background: #666;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Mini E-Learning Platform</h1>
+  </header>
+
+  <div class="container" id="app">
+    <!-- Content rendered here -->
+  </div>
+
+  <script>
+    const courses = [
+      {
+        id: 1,
+        title: "HTML Basics",
+        description: "Learn the structure of web pages with HTML.",
+        lessons: ["Introduction to HTML", "Tags and Elements", "Forms and Inputs"]
+      },
+      {
+        id: 2,
+        title: "CSS Fundamentals",
+        description: "Style your web pages with CSS.",
+        lessons: ["Selectors and Properties", "Box Model", "Flexbox Basics"]
+      },
+      {
+        id: 3,
+        title: "JavaScript Essentials",
+        description: "Make your pages interactive with JavaScript.",
+        lessons: ["Variables and Data Types", "Functions", "DOM Manipulation"]
+      }
+    ];
+
+    const app = document.getElementById("app");
+
+    function getCourseProgress(courseId) {
+      const progress = JSON.parse(localStorage.getItem("courseProgress") || "{}");
+      return progress[courseId] || { completed: false };
+    }
+
+    function setCourseProgress(courseId, data) {
+      const progress = JSON.parse(localStorage.getItem("courseProgress") || "{}");
+      progress[courseId] = data;
+      localStorage.setItem("courseProgress", JSON.stringify(progress));
+    }
+
+    function renderHomePage() {
+      app.innerHTML = "<h2>Courses</h2>";
+      courses.forEach(course => {
+        const progress = getCourseProgress(course.id);
+        const card = document.createElement("div");
+        card.className = "course-card";
+        card.innerHTML = `
+          <h3>${course.title}</h3>
+          <p>${course.description}</p>
+          <div class="progress">
+            ${progress.completed ? "✅ Completed" : "⬜ Not completed"}
+          </div>
+        `;
+        card.onclick = () => renderCoursePage(course.id);
+        app.appendChild(card);
+      });
+    }
+
+    function renderCoursePage(courseId) {
+      const course = courses.find(c => c.id === courseId);
+      const progress = getCourseProgress(courseId);
+
+      app.innerHTML = `
+        <a class="btn back-btn" onclick="renderHomePage()">← Back to Courses</a>
+        <h2>${course.title}</h2>
+        <p>${course.description}</p>
+        <h3>Lessons</h3>
+      `;
+
+      course.lessons.forEach((lesson, index) => {
+        const lessonEl = document.createElement("div");
+        lessonEl.className = "lesson";
+        lessonEl.textContent = `${index + 1}. ${lesson}`;
+        app.appendChild(lessonEl);
+      });
+
+      const completeBtn = document.createElement("a");
+      completeBtn.className = "btn";
+      completeBtn.textContent = progress.completed ? "Completed ✔" : "Mark as Completed";
+      completeBtn.onclick = () => {
+        setCourseProgress(courseId, { completed: true });
+        renderCoursePage(courseId);
+      };
+
+      app.appendChild(completeBtn);
+    }
+
+    // Initial render
+    renderHomePage();
+  </script>
+</body>
+</html>
